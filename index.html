@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>KrushiMitra — Your farm's digital helper</title>
+<meta name="description" content="Scan crops for disease, ask farming questions by voice, and check weather and mandi prices.">
+
+<!-- Tailwind for layout utilities (as requested in the brief) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Display face supports Devanagari + Latin so Marathi headings render natively;
+     Noto Sans / Noto Sans Devanagari for body text; IBM Plex Mono for data/numbers -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="km-body">
+
+<!-- ===================== HEADER / SIGNBOARD ===================== -->
+<header class="km-header">
+  <div class="km-header-inner">
+    <div class="km-brand">
+      <span class="km-brand-mark" aria-hidden="true">🌾</span>
+      <div>
+        <p class="km-brand-name">KrushiMitra</p>
+        <p class="km-brand-tagline" data-i18n="tagline">Your farm's digital helper</p>
+      </div>
+    </div>
+
+    <label class="km-lang-switch">
+      <span class="sr-only" data-i18n="languageLabel">Language</span>
+      <select id="languageSelect" aria-label="Select language">
+        <option value="en">English</option>
+        <option value="mr">मराठी</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main class="km-main">
+
+  <!-- ===================== HERO / PROMPT LINE ===================== -->
+  <section class="km-hero">
+    <h1 data-i18n="heroQuestion">What does your farm need today?</h1>
+  </section>
+
+  <!-- ===================== THREE ACTION CARDS ===================== -->
+  <section class="km-card-grid" aria-label="Main actions">
+
+    <button class="km-card km-card--leaf" type="button" id="cardScan">
+      <span class="km-card-badge" aria-hidden="true">📷</span>
+      <span class="km-card-title" data-i18n="scanTitle">Scan Crop</span>
+      <span class="km-card-desc" data-i18n="scanDesc">Photograph a leaf to check for disease</span>
+    </button>
+
+    <button class="km-card km-card--sky" type="button" id="cardVoice">
+      <span class="km-card-badge" aria-hidden="true">🎤</span>
+      <span class="km-card-title" data-i18n="voiceTitle">Voice Help</span>
+      <span class="km-card-desc" data-i18n="voiceDesc">Ask your question out loud</span>
+    </button>
+
+    <button class="km-card km-card--wheat" type="button" id="cardMarket">
+      <span class="km-card-badge" aria-hidden="true">📈</span>
+      <span class="km-card-title" data-i18n="marketTitle">Market &amp; Weather</span>
+      <span class="km-card-desc" data-i18n="marketDesc">Check today's mandi price &amp; forecast</span>
+    </button>
+
+  </section>
+
+  <!-- ===================== RESULT ZONE (ledger-slip panels) ===================== -->
+  <section class="km-results" id="resultsZone" aria-live="polite">
+
+    <!-- ---------- SCAN CROP PANEL ---------- -->
+    <article class="km-panel km-panel--leaf" id="panelScan" hidden>
+      <button class="km-panel-close" type="button" data-close-panel aria-label="Close">✕</button>
+      <h2 data-i18n="scanTitle">Scan Crop</h2>
+
+      <div class="km-upload-row">
+        <input type="file" id="cropImageInput" accept="image/*" capture="environment" class="km-sr-input">
+        <button class="km-btn km-btn--leaf" type="button" id="cropUploadBtn" data-i18n="scanUploadBtn">📷 Take or choose a photo</button>
+      </div>
+
+      <div class="km-preview" id="cropPreviewWrap" hidden>
+        <img id="cropPreviewImg" alt="Selected leaf photo">
+      </div>
+
+      <div class="km-state km-state--loading" id="scanLoading" hidden>
+        <span class="km-spinner" aria-hidden="true"></span>
+        <span data-i18n="scanAnalysing">Analysing your photo…</span>
+      </div>
+
+      <div class="km-state km-state--error" id="scanError" hidden></div>
+
+      <div class="km-slip" id="scanResultSlip" hidden>
+        <span class="km-stamp" id="scanHealthStamp"></span>
+        <dl class="km-deflist">
+          <div><dt data-i18n="lblCrop">Crop</dt><dd id="resCrop"></dd></div>
+          <div><dt data-i18n="lblCondition">Condition</dt><dd id="resCondition"></dd></div>
+          <div><dt data-i18n="lblConfidence">Confidence</dt><dd id="resConfidence"></dd></div>
+          <div><dt data-i18n="lblSymptoms">Symptoms</dt><dd id="resSymptoms"></dd></div>
+          <div><dt data-i18n="lblRecommendation">Recommendation</dt><dd id="resRecommendation" class="km-emphasis"></dd></div>
+        </dl>
+        <button class="km-btn km-btn--ghost" type="button" id="scanAgainBtn" data-i18n="scanAgain">Scan another photo</button>
+      </div>
+    </article>
+
+    <!-- ---------- VOICE HELP PANEL ---------- -->
+    <article class="km-panel km-panel--sky" id="panelVoice" hidden>
+      <button class="km-panel-close" type="button" data-close-panel aria-label="Close">✕</button>
+      <h2 data-i18n="voiceTitle">Voice Help</h2>
+
+      <div class="km-mic-row">
+        <button class="km-mic-btn" type="button" id="micBtn" aria-pressed="false">
+          <span aria-hidden="true">🎤</span>
+        </button>
+        <p class="km-mic-hint" id="micHint" data-i18n="micTapToSpeak">Tap to speak</p>
+      </div>
+
+      <div class="km-state km-state--error" id="voiceError" hidden></div>
+
+      <div class="km-text-fallback" id="voiceTextFallback" hidden>
+        <label class="km-field" style="width:100%">
+          <span data-i18n="voiceTypeInstead">Or type your question</span>
+          <input type="text" id="voiceTextInput" style="min-width:0;width:100%">
+        </label>
+        <button class="km-btn km-btn--sky" type="button" id="voiceTextSendBtn" data-i18n="voiceSend">Send</button>
+      </div>
+
+      <div class="km-slip" id="voiceResultSlip" hidden>
+        <p class="km-voice-label" data-i18n="voiceYouAsked">You asked:</p>
+        <p class="km-voice-transcript" id="voiceTranscript"></p>
+        <p class="km-voice-label" data-i18n="voiceAnswer">Answer:</p>
+        <p class="km-voice-answer" id="voiceAnswer"></p>
+        <button class="km-btn km-btn--ghost km-replay-btn" type="button" id="replayAudioBtn" data-i18n="voiceReplay">🔊 Play again</button>
+        <button class="km-btn km-btn--ghost" type="button" id="askAgainBtn" data-i18n="voiceAskAgain">Ask again</button>
+      </div>
+    </article>
+
+    <!-- ---------- MARKET & WEATHER PANEL ---------- -->
+    <article class="km-panel km-panel--wheat" id="panelMarket" hidden>
+      <button class="km-panel-close" type="button" data-close-panel aria-label="Close">✕</button>
+      <h2 data-i18n="marketTitle">Market &amp; Weather</h2>
+
+      <!-- Weather sub-section -->
+      <div class="km-subsection">
+        <h3 data-i18n="weatherHeading">Weather</h3>
+        <button class="km-btn km-btn--sky" type="button" id="weatherBtn" data-i18n="weatherUseLocation">📍 Use my location</button>
+        <div class="km-state km-state--loading" id="weatherLoading" hidden>
+          <span class="km-spinner" aria-hidden="true"></span>
+          <span data-i18n="weatherLoadingText">Checking the sky…</span>
+        </div>
+        <div class="km-state km-state--error" id="weatherError" hidden></div>
+        <div class="km-slip km-slip--data" id="weatherSlip" hidden>
+          <span class="km-stamp" id="weatherStamp"></span>
+          <p class="km-data-place" id="weatherPlace"></p>
+          <div class="km-data-grid">
+            <div><span class="km-data-num" id="weatherTemp"></span><span class="km-data-label" data-i18n="lblTemperature">Temperature</span></div>
+            <div><span class="km-data-num" id="weatherFeels"></span><span class="km-data-label" data-i18n="lblFeelsLike">Feels like</span></div>
+            <div><span class="km-data-num" id="weatherHumidity"></span><span class="km-data-label" data-i18n="lblHumidity">Humidity</span></div>
+            <div><span class="km-data-num" id="weatherWind"></span><span class="km-data-label" data-i18n="lblWind">Wind</span></div>
+          </div>
+          <p class="km-data-condition" id="weatherCondition"></p>
+        </div>
+      </div>
+
+      <!-- Mandi prices sub-section -->
+      <div class="km-subsection">
+        <h3 data-i18n="mandiHeading">Mandi Price</h3>
+        <div class="km-form-row">
+          <label class="km-field">
+            <span data-i18n="lblCommodity">Commodity</span>
+            <select id="commoditySelect">
+              <option value="Onion" data-i18n="cropOnion">Onion</option>
+              <option value="Wheat" data-i18n="cropWheat">Wheat</option>
+              <option value="Tomato" data-i18n="cropTomato">Tomato</option>
+              <option value="Cotton" data-i18n="cropCotton">Cotton</option>
+              <option value="Soybean" data-i18n="cropSoybean">Soybean</option>
+            </select>
+          </label>
+          <label class="km-field">
+            <span data-i18n="lblState">State</span>
+            <input type="text" id="stateInput" value="Maharashtra">
+          </label>
+          <label class="km-field">
+            <span data-i18n="lblDistrictOptional">District (optional)</span>
+            <input type="text" id="districtInput" placeholder="Pune">
+          </label>
+        </div>
+        <button class="km-btn km-btn--wheat" type="button" id="marketBtn" data-i18n="marketGetPrice">Get price</button>
+        <div class="km-state km-state--loading" id="marketLoading" hidden>
+          <span class="km-spinner" aria-hidden="true"></span>
+          <span data-i18n="marketLoadingText">Checking the mandi…</span>
+        </div>
+        <div class="km-state km-state--error" id="marketError" hidden></div>
+        <div class="km-slip km-slip--data" id="marketSlip" hidden>
+          <span class="km-stamp" id="marketStamp"></span>
+          <table class="km-table">
+            <thead>
+              <tr>
+                <th data-i18n="lblMarket">Mandi</th>
+                <th data-i18n="lblMinPrice">Min</th>
+                <th data-i18n="lblMaxPrice">Max</th>
+                <th data-i18n="lblModalPrice">Modal</th>
+                <th data-i18n="lblDate">Date</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <footer class="km-footer">
+    <p data-i18n="footerNote">Built for farmers. Works best on Wi-Fi or 4G.</p>
+  </footer>
+
+</main>
+
+<audio id="ttsAudioPlayer" hidden></audio>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

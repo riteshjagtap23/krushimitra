@@ -1,0 +1,568 @@
+/* =====================================================================
+   KrushiMitra design tokens
+   Palette grounded in soil, wheat, leaf and monsoon sky — the working
+   colours of an Indian farm — set against warm ledger-paper, with a
+   "stamped record" signature motif (torn-edge slips + ink stamps) that
+   nods to the government data sources (data.gov.in, Bhashini) this
+   tool surfaces.
+   ===================================================================== */
+
+:root {
+  --soil: #3D2B1F;
+  --soil-light: #5A4634;
+  --paper: #F6F1E4;
+  --paper-deep: #EDE5D2;
+  --wheat: #D9A02D;
+  --wheat-deep: #B97F12;
+  --leaf: #4C7031;
+  --leaf-deep: #3A5524;
+  --sky: #4F84A3;
+  --sky-deep: #386A87;
+  --rust: #B0492C;
+  --ink: #2B2118;
+
+  --font-display: 'Baloo 2', 'Noto Sans Devanagari', sans-serif;
+  --font-body: 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+/* Author rules with their own `display` (flex/grid/etc.) otherwise win over
+   the browser's default [hidden] rule at equal specificity — this keeps
+   anything marked hidden truly hidden regardless of what else targets it. */
+[hidden] { display: none !important; }
+
+.km-body {
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(61, 43, 31, 0.05) 1px, transparent 0);
+  background-size: 18px 18px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Visible, generous focus rings everywhere — this app is used outdoors,
+   often one-handed, sometimes with a keyboard/switch device. */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ===================== HEADER / SIGNBOARD ===================== */
+
+.km-header {
+  background: var(--soil);
+  border-bottom: 4px solid var(--wheat);
+}
+
+.km-header-inner {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.km-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.km-brand-mark {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.km-brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--paper);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.km-brand-tagline {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--wheat);
+  font-weight: 500;
+}
+
+.km-lang-switch select {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  background: var(--paper);
+  color: var(--soil);
+  border: 2px solid var(--wheat);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+/* ===================== MAIN / HERO ===================== */
+
+.km-main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+.km-hero h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--soil);
+  text-align: center;
+  margin: 6px 0 28px;
+}
+
+/* ===================== ACTION CARDS ===================== */
+
+.km-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .km-card-grid { grid-template-columns: 1fr; }
+}
+
+.km-card {
+  font-family: var(--font-body);
+  background: var(--paper);
+  border: 2px solid var(--soil);
+  border-radius: 18px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--soil);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  min-height: 168px;
+}
+
+.km-card:hover, .km-card:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--soil);
+}
+
+.km-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--soil);
+}
+
+.km-card-badge {
+  font-size: 2.4rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--paper);
+}
+
+.km-card--leaf .km-card-badge { background: var(--leaf); }
+.km-card--sky .km-card-badge { background: var(--sky); }
+.km-card--wheat .km-card-badge { background: var(--wheat-deep); }
+
+.km-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--soil);
+}
+
+.km-card-desc {
+  font-size: 0.85rem;
+  color: var(--soil-light);
+}
+
+/* ===================== RESULT PANELS ===================== */
+
+.km-results { margin-top: 26px; }
+
+.km-panel {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--soil);
+  border-radius: 16px;
+  padding: 26px 22px;
+  margin-top: 18px;
+  animation: km-panel-in 0.2s ease;
+}
+
+@keyframes km-panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.km-panel--leaf { border-color: var(--leaf-deep); }
+.km-panel--sky { border-color: var(--sky-deep); }
+.km-panel--wheat { border-color: var(--wheat-deep); }
+
+.km-panel h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--soil);
+  margin: 0 0 16px;
+}
+
+.km-panel h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--soil);
+  margin: 0 0 10px;
+}
+
+.km-panel-close {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--soil);
+  background: var(--paper);
+  color: var(--soil);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.km-subsection + .km-subsection {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--soil-light);
+}
+
+/* Buttons */
+
+.km-btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 2px solid var(--soil);
+  border-radius: 999px;
+  padding: 11px 20px;
+  cursor: pointer;
+  color: var(--soil);
+  background: var(--paper);
+}
+
+.km-btn--leaf { background: var(--leaf); color: #fff; border-color: var(--leaf-deep); }
+.km-btn--sky { background: var(--sky); color: #fff; border-color: var(--sky-deep); }
+.km-btn--wheat { background: var(--wheat); color: var(--soil); border-color: var(--wheat-deep); }
+.km-btn--ghost { background: transparent; }
+
+.km-btn:active { transform: translateY(1px); }
+
+.km-sr-input { display: none; }
+
+.km-upload-row { margin-bottom: 14px; }
+
+.km-preview {
+  margin: 10px 0 16px;
+}
+.km-preview img {
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 10px;
+  border: 2px solid var(--soil-light);
+  object-fit: cover;
+}
+
+/* Loading + error states */
+
+.km-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  margin: 12px 0;
+}
+
+.km-state--error {
+  color: var(--rust);
+  font-weight: 600;
+  background: #FBEAE5;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.km-spinner {
+  width: 18px; height: 18px;
+  border: 3px solid var(--paper-deep);
+  border-top-color: var(--soil);
+  border-radius: 50%;
+  animation: km-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes km-spin { to { transform: rotate(360deg); } }
+
+/* ===================== LEDGER SLIP (signature element) ===================== */
+/* A torn/perforated top edge, like a slip torn from a record book —
+   ties the AI output back to the idea of an official, dated record. */
+
+.km-slip {
+  position: relative;
+  margin-top: 16px;
+  padding: 26px 18px 18px;
+  background: var(--paper);
+  border: 1px solid var(--paper-deep);
+  border-radius: 0 0 10px 10px;
+}
+
+.km-slip::before {
+  content: "";
+  position: absolute;
+  top: -9px; left: 0; right: 0;
+  height: 18px;
+  background-image: radial-gradient(circle at 9px 9px, transparent 9px, var(--paper) 9.5px);
+  background-size: 18px 18px;
+  background-repeat: repeat-x;
+  background-position: left top;
+}
+
+.km-stamp {
+  position: absolute;
+  top: 10px; right: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  padding: 3px 8px;
+  transform: rotate(3deg);
+}
+
+.km-stamp--live { color: var(--leaf-deep); }
+.km-stamp--demo { color: var(--rust); }
+
+.km-deflist { margin: 0; }
+.km-deflist > div { margin-bottom: 12px; }
+.km-deflist dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--soil-light);
+  margin-bottom: 2px;
+}
+.km-deflist dd { margin: 0; font-size: 0.98rem; }
+.km-emphasis {
+  font-weight: 600;
+  color: var(--leaf-deep);
+}
+
+.km-slip--data { padding-top: 30px; }
+
+.km-data-place {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0 0 14px;
+}
+
+.km-data-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .km-data-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.km-data-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--soil);
+}
+
+.km-data-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--soil-light);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.km-data-condition {
+  margin: 14px 0 0;
+  font-style: italic;
+  color: var(--soil-light);
+  text-align: center;
+}
+
+/* Voice panel */
+
+.km-mic-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 4px;
+}
+
+.km-mic-btn {
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  border: 3px solid var(--sky-deep);
+  background: var(--sky);
+  color: #fff;
+  font-size: 2.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.km-mic-btn[aria-pressed="true"] {
+  background: var(--rust);
+  border-color: #7a2f1c;
+  animation: km-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes km-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(176, 73, 44, 0.45); }
+  50% { box-shadow: 0 0 0 14px rgba(176, 73, 44, 0); }
+}
+
+.km-mic-hint {
+  font-size: 0.88rem;
+  color: var(--soil-light);
+  margin: 0;
+}
+
+.km-text-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.km-voice-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--soil-light);
+  margin: 14px 0 2px;
+}
+.km-voice-label:first-of-type { margin-top: 0; }
+
+.km-voice-transcript {
+  margin: 0;
+  font-style: italic;
+}
+
+.km-voice-answer {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--sky-deep);
+}
+
+.km-replay-btn { margin-top: 16px; margin-right: 8px; }
+
+/* Market form */
+
+.km-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.km-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--soil-light);
+  font-weight: 600;
+}
+
+.km-field select,
+.km-field input {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 9px 12px;
+  border: 2px solid var(--paper-deep);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 140px;
+}
+
+.km-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+.km-table th, .km-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--paper-deep);
+}
+
+.km-table th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--soil-light);
+}
+
+.km-table td:not(:first-child) {
+  font-family: var(--font-mono);
+}
+
+/* ===================== FOOTER ===================== */
+
+.km-footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--soil-light);
+}
